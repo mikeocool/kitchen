@@ -15,6 +15,7 @@ pub struct KitchenConfig {
     container_workspace_path: PathBuf,
     container_workspace_path_str: String,
     pub system_packages: Vec<String>,
+    pub files: Vec<config::File>,
     pub container: ContainerConfig,
     pub extensions: Vec<Box<dyn Extension>>,
 }
@@ -66,6 +67,10 @@ impl KitchenConfig {
             .and_then(|c| c.system_packages.clone())
             .unwrap_or_default();
 
+        let files = config_toml
+            .and_then(|c| c.files.clone())
+            .unwrap_or_default();
+
         let extensions = extensions::build(config_toml)?;
 
         Ok(KitchenConfig {
@@ -74,6 +79,7 @@ impl KitchenConfig {
             container_workspace_path,
             container_workspace_path_str,
             system_packages,
+            files,
             container,
             extensions,
         })

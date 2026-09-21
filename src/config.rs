@@ -6,6 +6,7 @@ use std::path::PathBuf;
 pub struct KitchenToml {
     pub name: Option<String>,
     pub system_packages: Option<Vec<String>>,
+    pub files: Option<Vec<File>>,
     pub container: Option<Container>,
 
     #[serde(flatten)]
@@ -20,6 +21,15 @@ pub struct Container {
     // TODO support multiple networks
     pub network: Option<String>,
     pub additional_mounts: Option<Vec<Mount>>,
+}
+
+#[derive(Deserialize, Debug, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct File {
+    pub src: String, // support relative paths
+    pub dest: String,
+    pub owner: Option<String>,
+    pub mode: Option<String>,
 }
 
 #[derive(Deserialize, Debug)]

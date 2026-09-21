@@ -23,12 +23,17 @@ cargo run
 
 ## TODO
 
+- files
+    - for files outside of workspace, copy at start (after container is created, before it's started)
+    - require trust for outside of workspace
+    - for files in workspace -- do as part of docker build
+
 - system packages
-    - as part of install, install the system packages
-    - test across distros
+    - support deb/ rpm/ style paths to target packages for particular package manager
+
+- make installs scripts instead of
 
 - read and run poststart script from .kitchen
-- add option to copy local files
 - reuse stopped container
 
 - add options to specify env vars in container -- write to /etc/environment (kubeconfig for chuck) -- make it possible to update this when container is running

@@ -136,6 +136,7 @@ pub async fn run(docker: &Docker, kitchen: &KitchenConfig) -> Result<(), bollard
     };
 
     docker.create_container(Some(options), body).await?;
+
     docker.start_container(&container_name, None).await?;
 
     let log_options = LogsOptionsBuilder::default()
