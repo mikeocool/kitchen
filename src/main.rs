@@ -1,6 +1,8 @@
 use std::path::PathBuf;
 
 use bollard::Docker;
+use bollard::errors::Error as BollardError;
+use bollard::models::ContainerStateStatusEnum as Status;
 use clap::{Parser, Subcommand};
 use eyre::Result;
 
@@ -63,21 +65,32 @@ async fn up(workspace: &Option<PathBuf>) -> Result<()> {
     let docker = Docker::connect_with_local_defaults()?;
 
     match docker.inspect_container(&container_name, None).await {
-        Ok(info) => {
-            let running = info.state.and_then(|s| s.running).unwrap_or(false);
-            if running {
+        Ok(info) => match info.state.and_then(|s| s.status) {
+            Some(Status::RUNNING) => {
                 println!("Container {container_name} is already running.");
-            } else {
-                println!("Container {container_name} exists but is not running.");
+                return Ok(());
             }
-            return Ok(());
+            Some(Status::EXITED | Status::CREATED) => {
+                // restart the container
+                println!("Starting existing container {container_name}...");
+                container::start(&docker, &container_name).await?;
+            }
+            Some(status) => eyre::bail!(
+                "Container {container_name} is {status}, so it can't be started. Wait and retry, or run `kitchen down` first."
+            ),
+            None => eyre::bail!("Docker returned no state for container {container_name}"),
+        },
+        Err(BollardError::DockerResponseServerError {
+            status_code: 404, ..
+        }) => {
+            // build and start the container
+            println!("Building {}...", kitchen.name);
+            image::build(&kitchen).await?;
+            container::run(&docker, &kitchen).await?;
         }
-        Err(_) => {}
+        Err(e) => return Err(e.into()),
     }
 
-    println!("Building {}...", kitchen.name);
-    image::build(&kitchen).await?;
-    container::run(&docker, &kitchen).await?;
     container::exec(
         &docker,
         &kitchen,

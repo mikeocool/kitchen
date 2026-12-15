@@ -1,6 +1,4 @@
-system_packages = [
-    "htop"
-]
+system_packages = ["htop"]
 
 [dotfiles]
 repo = "https://github.com/mikeocool/dotfiles.git"
@@ -9,6 +7,3 @@ install_cmd = "./install.sh"
 [container]
 # make this support envvars
 workspace_mount_path = "/home/ubuntu/workspace/kitchen/fixtures/test-basic/"
-additional_mounts = [
-    {source = "../../poc/", target = "/poc"}
-]
