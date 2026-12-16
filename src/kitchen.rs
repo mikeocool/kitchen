@@ -14,6 +14,7 @@ pub struct KitchenConfig {
     pub local_workspace_path: PathBuf,
     container_workspace_path: PathBuf,
     container_workspace_path_str: String,
+    pub user: String,
     pub system_packages: Vec<String>,
     pub files: Vec<config::File>,
     pub container: ContainerConfig,
@@ -63,6 +64,9 @@ impl KitchenConfig {
             local_workspace_path.as_path(),
         )?;
 
+        // TODO add to configfile
+        let user = "k".to_string();
+
         let system_packages = config_toml
             .and_then(|c| c.system_packages.clone())
             .unwrap_or_default();
@@ -78,6 +82,7 @@ impl KitchenConfig {
             local_workspace_path,
             container_workspace_path,
             container_workspace_path_str,
+            user,
             system_packages,
             files,
             container,
@@ -101,6 +106,7 @@ impl KitchenConfig {
         vec![
             format!("KITCHEN_WORKSPACE={}", self.container_workspace_path_str()),
             format!("KITCHEN_NAME={}", self.name),
+            format!("KITCHEN_USER={}", self.user),
         ]
     }
 }
