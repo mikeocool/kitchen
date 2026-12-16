@@ -97,8 +97,11 @@ impl KitchenConfig {
         &self.container_workspace_path_str
     }
 
-    pub fn kitchen_workspace_env(&self) -> String {
-        format!("KITCHEN_WORKSPACE={}", self.container_workspace_path_str())
+    pub fn kitchen_env(&self) -> Vec<String> {
+        vec![
+            format!("KITCHEN_WORKSPACE={}", self.container_workspace_path_str()),
+            format!("KITCHEN_NAME={}", self.name),
+        ]
     }
 }
 

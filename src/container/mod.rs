@@ -117,7 +117,7 @@ pub async fn run(docker: &Docker, kitchen: &KitchenConfig) -> Result<(), bollard
     let body = ContainerCreateBody {
         image: Some(container_name.clone()),
         hostname: Some(container_name.clone()),
-        env: Some(vec![kitchen.kitchen_workspace_env()]),
+        env: Some(kitchen.kitchen_env()),
         networking_config,
         host_config: Some(HostConfig {
             mounts: Some(mounts),
